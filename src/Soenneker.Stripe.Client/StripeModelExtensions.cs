@@ -30,7 +30,7 @@ public static class StripeModelExtensions
     /// <summary>Copies generated metadata into a string dictionary.</summary>
     public static Dictionary<string, string> ToStripeMetadata(this IAdditionalDataHolder? metadata)
     {
-        var result = new Dictionary<string, string>(StringComparer.Ordinal);
+        var result = new Dictionary<string, string>(metadata?.AdditionalData.Count ?? 0, StringComparer.Ordinal);
         if (metadata != null)
             foreach (var pair in metadata.AdditionalData) result[pair.Key] = pair.Value?.ToString() ?? "";
         return result;

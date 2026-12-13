@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net.Http;
@@ -13,9 +14,12 @@ internal sealed class StripeFormSerializationWriter : JsonSerializationWriter, I
     public new Stream GetSerializedContent()
     {
         using Stream json = base.GetSerializedContent();
-        using JsonDocument document = JsonDocument.Parse(json);
-        var fields = new List<KeyValuePair<string, string>>();
-        Flatten(document.RootElement, "", fields);
+        using JsonDocument document = json is MemoryStream memory && memory.TryGetBuffer(out ArraySegment<byte> data)
+            ? JsonDocument.Parse(data.AsMemory((int)memory.Position))
+            : JsonDocument.Parse(json);
+        JsonElement root = document.RootElement;
+        var fields = new List<KeyValuePair<string, string>>(root.ValueKind == JsonValueKind.Object ? root.GetPropertyCount() : 0);
+        Flatten(root, "", fields);
         using var content = new FormUrlEncodedContent(fields);
         return new MemoryStream(content.ReadAsByteArrayAsync().GetAwaiter().GetResult());
     }

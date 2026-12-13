@@ -56,6 +56,23 @@ public sealed class StripeTransportTests
         MustReject(() => StripeWebhookSignature.Verify(payload, header, "secret", now: now.AddSeconds(-301)));
     }
 
+    [Test]
+    public void Webhook_signatures_preserve_utf8_and_skip_malformed_candidates()
+    {
+        const string secret = "secret-\u00e9";
+        const string timestamp = "01800000000";
+        var now = DateTimeOffset.FromUnixTimeSeconds(1800000000);
+        foreach (int length in new[] { 1, 4096 })
+        {
+            string payload = new string('\u00e9', length) + "\U0001F680";
+            string signature = Convert.ToHexStringLower(HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), Encoding.UTF8.GetBytes($"{timestamp}.{payload}")));
+            string header = $"v1={new string('z', 64)},t={timestamp},v1={signature}";
+            StripeWebhookSignature.Verify(payload, header, secret, now: now);
+            MustReject(() => StripeWebhookSignature.Verify(payload, header + ",t=" + timestamp, secret, now: now));
+            MustReject(() => StripeWebhookSignature.Verify(payload, $"t={timestamp},v1={new string('z', 64)}", secret, now: now));
+        }
+    }
+
     private static void MustReject(Action action)
     {
         try { action(); }

@@ -34,7 +34,8 @@ public sealed class StripeClientUtil : IStripeClientUtil
         _config = config;
         _httpClientCache = httpClientCache;
 
-        _client = new AsyncSingleton<StripeOpenApiClient>(CreateClient);
+        _client = new AsyncSingleton<StripeOpenApiClient>(this,
+            static (state, token) => ((StripeClientUtil)state).CreateClient(token));
     }
 
     private async ValueTask<StripeOpenApiClient> CreateClient(CancellationToken cancellationToken)

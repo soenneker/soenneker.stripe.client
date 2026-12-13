@@ -1,3 +1,4 @@
+using System;
 using Microsoft.Kiota.Abstractions.Serialization;
 
 namespace Soenneker.Stripe.Client;
@@ -7,7 +8,8 @@ internal sealed class StripeSerializationWriterFactory : ISerializationWriterFac
     public string ValidContentType => "application/x-www-form-urlencoded";
 
     public ISerializationWriter GetSerializationWriter(string contentType) =>
-        contentType.Split(';')[0] == ValidContentType
+        contentType.StartsWith(ValidContentType, StringComparison.Ordinal) &&
+        (contentType.Length == ValidContentType.Length || contentType[ValidContentType.Length] == ';')
             ? new StripeFormSerializationWriter()
             : SerializationWriterFactoryRegistry.DefaultInstance.GetSerializationWriter(contentType);
 }

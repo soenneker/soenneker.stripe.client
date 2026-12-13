@@ -16,7 +16,7 @@ internal sealed class StripeQueryHandler : DelegatingHandler
             if (query.Length != 0)
             {
                 var uri = new UriBuilder(request.RequestUri!);
-                uri.Query = string.IsNullOrEmpty(uri.Query) ? query : $"{uri.Query.TrimStart('?')}&{query}";
+                uri.Query = string.IsNullOrEmpty(uri.Query) ? query : string.Concat(uri.Query.AsSpan().TrimStart('?'), "&", query);
                 request.RequestUri = uri.Uri;
             }
             request.Content.Dispose();

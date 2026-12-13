@@ -2,6 +2,7 @@ using System;
 using System.Buffers;
 using System.Collections.Generic;
 using System.IO;
+using System.Text;
 using System.Text.Json;
 using Microsoft.Kiota.Abstractions.Serialization;
 using Microsoft.Kiota.Serialization.Json;
@@ -29,6 +30,9 @@ public static class StripeModelUtil
         using var writer = new JsonSerializationWriter();
         writer.WriteObjectValue(null, model);
         using Stream stream = writer.GetSerializedContent();
+        if (stream is MemoryStream memory && memory.TryGetBuffer(out ArraySegment<byte> data))
+            return Encoding.UTF8.GetString(data.AsSpan((int)memory.Position));
+
         using var reader = new StreamReader(stream);
         return reader.ReadToEnd();
     }
