@@ -46,7 +46,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Soenneker.Extensions.Configuration" Version="11.0.924" />
+        <PackageReference Include="Soenneker.Extensions.Configuration" Version="11.0.925" />
         <PackageReference Include="Soenneker.Utils.HttpClientCache" Version="11.0.2220" />
         <PackageReference Include="Soenneker.Stripe.OpenApiClient" Version="11.0.161" />
         <PackageReference Include="Soenneker.HttpClients.LoggingHandler" Version="11.0.333" />
