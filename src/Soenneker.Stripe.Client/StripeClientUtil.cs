@@ -20,6 +20,10 @@ namespace Soenneker.Stripe.Client;
 
 public sealed class StripeClientUtil : IStripeClientUtil
 {
+    private static readonly Uri _baseAddress = new("https://api.stripe.com");
+    private static readonly AnonymousAuthenticationProvider _authentication = new();
+    private static readonly StripeSerializationWriterFactory _writers = new();
+
     private readonly IHttpClientCache _httpClientCache;
     private readonly string _cacheKey = $"{nameof(StripeClientUtil)}-{Guid.NewGuid()}";
 
@@ -44,10 +48,10 @@ public sealed class StripeClientUtil : IStripeClientUtil
 
         HttpClient httpClient = await _httpClientCache.Get(_cacheKey, (config: _config, logger: _logger), static state => new HttpClientOptions
         {
-            BaseAddress = new Uri("https://api.stripe.com"),
+            BaseAddress = _baseAddress,
             DefaultRequestHeaders = new Dictionary<string, string>
             {
-                ["Authorization"] = $"Bearer {state.config.GetStringStrict("Stripe:SecretKey")}",
+                ["Authorization"] = "Bearer " + state.config.GetStringStrict("Stripe:SecretKey"),
                 // Matches the specification used by Soenneker.Stripe.OpenApiClient 4.0.140.
                 ["Stripe-Version"] = "2026-09-30.endive"
             },
@@ -64,8 +68,8 @@ public sealed class StripeClientUtil : IStripeClientUtil
             ]
         }, cancellationToken).NoSync();
 
-        return new StripeOpenApiClient(new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(),
-            serializationWriterFactory: new StripeSerializationWriterFactory(), httpClient: httpClient));
+        return new StripeOpenApiClient(new HttpClientRequestAdapter(_authentication,
+            serializationWriterFactory: _writers, httpClient: httpClient));
     }
 
     public ValueTask<StripeOpenApiClient> Get(CancellationToken cancellationToken = default)

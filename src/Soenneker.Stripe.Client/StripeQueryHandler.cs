@@ -15,9 +15,18 @@ internal sealed class StripeQueryHandler : DelegatingHandler
             string query = await request.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
             if (query.Length != 0)
             {
-                var uri = new UriBuilder(request.RequestUri!);
-                uri.Query = string.IsNullOrEmpty(uri.Query) ? query : string.Concat(uri.Query.AsSpan().TrimStart('?'), "&", query);
-                request.RequestUri = uri.Uri;
+                Uri address = request.RequestUri!;
+                if (address.IsAbsoluteUri && address.Scheme == Uri.UriSchemeHttps && address.UserInfo.Length == 0 &&
+                    address.Fragment.Length == 0 && address.Query.Length == 0 && query[0] != '?' && !query.Contains('#'))
+                {
+                    request.RequestUri = new Uri(string.Concat(address.AbsoluteUri, "?", query));
+                }
+                else
+                {
+                    var uri = new UriBuilder(address);
+                    uri.Query = string.IsNullOrEmpty(uri.Query) ? query : string.Concat(uri.Query.AsSpan().TrimStart('?'), "&", query);
+                    request.RequestUri = uri.Uri;
+                }
             }
             request.Content.Dispose();
             request.Content = null;
